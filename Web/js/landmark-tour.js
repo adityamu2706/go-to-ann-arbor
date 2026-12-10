@@ -48,11 +48,12 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
   }
 
   function render(position) {
+    let distance = '';
     let message = 'Visit Kerrytown, Burton Memorial Tower, and Michigan Stadium. Reach each stop at ground level. Follow the map route.';
     if (active()) {
       const stop = TOUR_STOPS[completed];
       const point = destinations[stop.id];
-      const distance = position ? ` · ${Math.round(Math.hypot(position.x - point.x, position.z - point.z))} m away` : '';
+      distance = position ? ` · ${Math.round(Math.hypot(position.x - point.x, position.z - point.z))} m away` : '';
       message = `${completed} of 3 visited · Next: ${stop.name}${distance}. Arrive within 40 m and 20 m of ground level.`;
     } else if (completed === TOUR_STOPS.length) {
       message = 'Tour complete! You visited all three Ann Arbor landmarks.';
@@ -61,7 +62,7 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     lastStatus = message;
     status.textContent = message;
     tracker.hidden = !active();
-    if (active()) tracker.textContent = `Tour · ${completed}/3 · ${TOUR_STOPS[completed].name}`;
+    if (active()) tracker.textContent = `Tour · ${completed}/3 · ${TOUR_STOPS[completed].name}${distance}`;
     start.hidden = active();
     start.textContent = completed === TOUR_STOPS.length ? 'Replay tour' : 'Start tour';
     cancel.hidden = !active();
