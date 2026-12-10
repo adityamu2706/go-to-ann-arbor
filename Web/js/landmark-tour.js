@@ -8,7 +8,9 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
   const valid = saved?.version === 1 && Number.isInteger(saved.completed)
     && saved.completed >= 0 && saved.completed <= TOUR_STOPS.length;
   let completed = valid ? saved.completed : null;
+  if (!valid && saved != null) save(null);
   let route = null;
+  let routeReleased = false;
   let lastStatus = '';
   const status = panel.querySelector('[data-tour-status]');
   const start = panel.querySelector('[data-tour-start]');
@@ -25,8 +27,19 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     route = null;
   }
 
+  function takeRouteOwnership() {
+    // A player can replace the tour route from the map. Do not later clear or
+    // overwrite that waypoint just because the tour still has an active stop.
+    if (route && map.waypoint !== route) {
+      route = null;
+      routeReleased = true;
+    }
+  }
+
   function showRoute() {
     if (!active()) return;
+    takeRouteOwnership();
+    if (route || routeReleased) return;
     const stop = TOUR_STOPS[completed];
     route = { ...destinations[stop.id], name: stop.name };
     map.waypoint = route;
@@ -55,6 +68,7 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
 
   function clear() {
     clearOwnedRoute();
+    routeReleased = false;
     completed = null;
     saveProgress();
     lastStatus = '';
@@ -63,6 +77,7 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
 
   start.onclick = () => {
     completed = 0;
+    routeReleased = false;
     saveProgress();
     showRoute();
     lastStatus = '';
@@ -81,6 +96,7 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     reset: clear,
     update(position) {
       if (!active()) return;
+      takeRouteOwnership();
       const stop = TOUR_STOPS[completed];
       const point = destinations[stop.id];
       const atStop = Math.hypot(position.x - point.x, position.z - point.z) <= 40;
