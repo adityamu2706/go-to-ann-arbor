@@ -32,7 +32,9 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     // overwrite that waypoint just because the tour still has an active stop.
     if (route && map.waypoint !== route) {
       route = null;
-      routeReleased = true;
+      // Teleporting and the map's arrival detection clear routes automatically.
+      // Only a replacement waypoint should suppress routing to later stops.
+      routeReleased = map.waypoint !== null;
     }
   }
 
@@ -88,7 +90,11 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     clear();
     notify('Tour cancelled', 2);
   };
-  showRouteButton.onclick = showRoute;
+  showRouteButton.onclick = () => {
+    clearOwnedRoute();
+    routeReleased = false;
+    showRoute();
+  };
   showRoute();
   render();
 

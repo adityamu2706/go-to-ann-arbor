@@ -19,3 +19,7 @@ A small `landmark-tour.js` module owns the ordered stops, saved progress, arriva
 - Finish, replay, cancel, and Reset game each produce the expected state.
 - Cancel clears the tour's route without clearing a different map waypoint.
 - Travel controls and normal map waypoint behavior remain usable.
+
+## Regression checks
+
+Run `node --test tests/landmark-tour.test.mjs` for arrival boundaries, stop order, saved-state restoration, completion/replay, cancellation/reset, invalid saves, and route ownership. Teleporting clears the map waypoint; the next tour stop must still receive a route. A custom map waypoint is preserved until the player explicitly chooses “Show route to next stop”, which restores tour routing.
