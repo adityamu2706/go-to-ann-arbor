@@ -61,19 +61,19 @@ export function createLandmarkTour({ saved, save, destinations, groundHeight, ma
     render();
   }
 
-  start.addEventListener('click', () => {
+  start.onclick = () => {
     completed = 0;
     saveProgress();
     showRoute();
     lastStatus = '';
     render();
     notify('Tour started · First stop: Kerrytown', 3);
-  });
-  cancel.addEventListener('click', () => {
+  };
+  cancel.onclick = () => {
     clear();
     notify('Tour cancelled', 2);
-  });
-  showRouteButton.addEventListener('click', showRoute);
+  };
+  showRouteButton.onclick = showRoute;
   showRoute();
   render();
 
